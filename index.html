@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boletim de Sondagem CBL</title>
+<meta name="theme-color" content="#14573f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#edf4f0;--card:#fff;--ink:#15241d;--mut:#51675b;--line:#cbdad1;--acc:#14573f;--acc2:#409b92;--ok:#1f7a4d;--bad:#c62828;--warn:#b26a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+header.top{background:linear-gradient(135deg,#0e4632,#1b6b4c);color:#fff;padding:8px 12px}
+.stick{position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.r1{display:flex;align-items:center;gap:10px}
+.logo{background:#fff;border-radius:8px;padding:3px 6px;display:flex}.logo img{height:34px;display:block}
+.r1 b{font-size:17px;flex:1}
+#stat{font-size:11px;opacity:.9;max-width:38%;text-align:right}
+.cab{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.15);border-radius:8px;font-size:13px;align-items:baseline}
+.cab b{font-size:17px}.cab .fl{font-size:21px;letter-spacing:.5px}
+.cab.warn{background:#b26a00}.cab.stop{background:#a32020}
+nav.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line)}
+nav.tabs button{flex:1;border:0;background:none;padding:11px 2px;font:inherit;font-size:13px;color:var(--mut);border-bottom:3px solid transparent}
+nav.tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+main{max-width:900px;margin:0 auto;padding:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid .full{grid-column:1/-1}
+label.f{display:block;font-size:12px;color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:44px}
+textarea{min-height:80px}
+button,.btn{font:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.pri,.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn{display:inline-flex;align-items:center}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button.danger{color:var(--bad)}
+.rw{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;background:#fafbfc}
+.rw .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.rw .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.calc{font-size:14px;padding-top:2px}.calc b{font-size:17px}
+.tot{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:6px}
+.tot b{font-size:17px}
+.al{padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:14px}
+.al.e{background:#fde8e8;color:#8f1d1d}.al.w{background:#fff3dc;color:#6b4a00}.al.o{background:#e6f4ea;color:#1b5e2e}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px;display:flex;gap:8px;z-index:30}
+.bar button{flex:1}
+.hide{display:none!important}
+.sec{font-weight:700;margin:10px 0 4px;color:var(--acc)}
+.ck{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #eef1f5;font-size:14px}
+.ck button{min-height:38px;min-width:54px;padding:2px 8px}
+.ck button.ok.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ck button.no.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.ck input{grid-column:1/-1;min-height:38px}
+canvas{border:1px dashed var(--mut);border-radius:8px;width:100%;height:110px;background:#fff;touch-action:none}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:5px 6px;text-align:right;vertical-align:top}
+th{background:#eef2f6;position:sticky;top:0}td.l,th.l{text-align:left}
+.scroll{overflow:auto;max-height:70vh}
+.pb{display:grid;grid-template-columns:150px 1fr 90px;gap:6px;align-items:center;font-size:13px;margin:3px 0}
+.pb i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.small{font-size:12px;color:var(--mut)}
+.item{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#fff}
+.pc{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;background:#fafcfb}
+.pc.used{border-left:5px solid var(--ok);background:#eef7f2}
+.pch{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}.pch b{color:var(--acc)}.pcd{font-weight:700;color:var(--ok)}
+.pe{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:4px;align-items:center}
+.pe input{min-height:40px}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap}
+.banner{background:#fff3dc;border:1px solid #f0d28a;color:#6b4a00;padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.banner.ok{background:#e4f3ea;border-color:#b2d9c2;color:#14573f}
+.prog{height:10px;background:#dbe8e1;border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc2)}
+</style>
+</head>
+<body>
+<div class="stick">
+<header class="top">
+  <div class="r1"><span class="logo"><img alt="CBL" src="data:image/png;base64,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"></span><b>Boletim de Sondagem</b><span id="stat"></span></div>
+  <div class="cab" id="cab"><span>FURO <b class="fl" id="cFuro">—</b></span><span>Planejado <b id="cPlan">—</b></span><span>Atual <b id="cAtual">—</b></span><span>Faltam <b id="cFalta">—</b></span></div>
+</header>
+<nav class="tabs">
+  <button data-t="boletim" class="on">Boletim</button>
+  <button data-t="check">Check list</button>
+  <button data-t="furos">Furos</button>
+  <button data-t="hist">Salvos</button>
+  <button data-t="ctrl">Controle</button>
+</nav>
+</div>
+
+<main>
+<div id="avisoApp"></div>
+<!-- ============ BOLETIM ============ -->
+<section id="t-boletim">
+  <div id="bConf"></div>
+  <div class="card"><h2>Identificação</h2>
+    <div class="grid">
+      <div><label class="f">Data</label><input type="date" id="data"></div>
+      <div><label class="f">Turno</label><select id="turno"><option value="1">1º turno</option><option value="2">2º turno</option><option value="3">3º turno</option></select></div>
+      <div><label class="f">Furo</label><input id="furo" list="dl-furos" autocapitalize="characters" placeholder="ex.: A10-F4"></div>
+      <div><label class="f">Metragem planejada (m)</label><input id="plan" inputmode="decimal" placeholder="ex.: 250"></div>
+      <div><label class="f">Sonda</label><input id="sonda" list="dl-sondas" placeholder="ex.: S1"></div>
+      <div><label class="f">Local</label><input id="local"></div>
+      <div><label class="f">Sondador</label><input id="sondador"></div>
+      <div><label class="f">Auxiliar</label><input id="auxiliar"></div>
+      <div><label class="f">Azimute (°)</label><input id="azimute" inputmode="decimal"></div>
+      <div><label class="f">Inclinação (°)</label><input id="incl" inputmode="decimal" placeholder="ex.: -76"></div>
+    </div>
+    <div class="small" id="dica-furo" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card"><h2>Avanço e recuperação</h2>
+    <div id="interv"></div>
+    <button class="sm" id="addInt">+ Adicionar intervalo</button>
+    <div class="tot" id="totInt"></div>
+  </div>
+
+  <div class="card"><h2>Revestimento</h2>
+    <div id="revest"></div>
+  </div>
+
+  <div class="card"><h2>Horímetro e resumo</h2>
+    <div class="grid">
+      <div><label class="f">Horímetro inicial</label><input id="hini" inputmode="decimal"></div>
+      <div><label class="f">Horímetro final</label><input id="hfim" inputmode="decimal"></div>
+      <div class="full"><label class="f">Contagem de hastes (m)</label><input id="hastes" inputmode="decimal"></div>
+    </div>
+    <div class="tot" id="resumo"></div>
+  </div>
+
+  <div class="card"><h2>Consumo do turno</h2>
+    <div class="grid">
+      <div><label class="f">Diesel (L)</label><input id="c_diesel" inputmode="decimal"></div>
+      <div><label class="f">Bentonita (kg)</label><input id="c_bent" inputmode="decimal"></div>
+      <div><label class="f">Água (m³)</label><input id="c_agua" inputmode="decimal"></div>
+      <div><label class="f">Óleo solúvel (L)</label><input id="c_oleo" inputmode="decimal"></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>Atividades e paradas da sonda</h2>
+    <div class="small" style="margin-bottom:6px">As 17 atividades estão listadas. Preencha o horário só das que aconteceram.</div>
+    <div id="paradas"></div>
+    <div class="tot" id="totPar"></div>
+  </div>
+
+  <div class="card"><h2>Observações do turno</h2>
+    <textarea id="obs" placeholder="Reportar aqui as ocorrências do turno."></textarea>
+  </div>
+
+  <div class="card"><h2>Assinatura do sondador</h2>
+    <canvas id="ass" width="600" height="220"></canvas>
+    <div style="margin-top:6px"><button class="sm" id="limpaAss">Limpar assinatura</button></div>
+  </div>
+
+  <div class="card"><h2>Conferência automática</h2><div id="alertas"></div></div>
+</section>
+
+<!-- ============ CHECK LIST ============ -->
+<section id="t-check" class="hide">
+  <div class="card"><h2>Check list operacional (início de turno)</h2>
+    <button class="sm" id="tudoOk">Marcar tudo OK</button>
+    <div class="small" id="ckResumo" style="margin-top:6px"></div>
+    <div id="ckLista"></div>
+  </div>
+</section>
+
+<!-- ============ FUROS ============ -->
+<section id="t-furos" class="hide">
+  <div class="card"><h2>Programação de furos</h2>
+    <div class="small">Planejado e andamento de cada furo. Toque em "Iniciar boletim" para começar com tudo preenchido.</div>
+    <div id="furosLista" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><h2>Adicionar ou atualizar furo</h2>
+    <div class="grid">
+      <div><label class="f">Furo</label><input id="pf" autocapitalize="characters" placeholder="ex.: A10-F4"></div>
+      <div><label class="f">Planejado (m)</label><input id="pp" inputmode="decimal"></div>
+      <div><label class="f">Azimute (°)</label><input id="pa" inputmode="decimal"></div>
+      <div><label class="f">Inclinação (°)</label><input id="pi" inputmode="decimal"></div>
+      <div class="full"><label class="f">Local</label><input id="pl"></div>
+    </div>
+    <div style="margin-top:8px"><button class="pri" id="addFuro">Salvar furo</button></div>
+  </div>
+  <div class="card"><h2>Importar ou enviar a programação</h2>
+    <div class="small">Cole uma linha por furo: FURO;PLANEJADO;AZIMUTE;INCLINAÇÃO;LOCAL. Ou escolha o arquivo enviado pela geologia.</div>
+    <textarea id="pcola" placeholder="A10-F4;250;135;-76;Praça 3"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="sm" id="impCola">Importar texto</button>
+      <label class="btn sm" for="impProg">Escolher arquivo</label><input id="impProg" type="file" accept=".json,.csv,.txt" hidden>
+      <button class="sm" id="envProg">Enviar programação</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SALVOS ============ -->
+<section id="t-hist" class="hide">
+  <div class="card"><h2>Envio para a planilha da geologia</h2>
+    <div class="small">Opcional. Com o endereço configurado, os boletins são enviados sozinhos quando o celular tiver sinal.</div>
+    <label class="f">Endereço (Apps Script)</label><input id="cfgUrl" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">
+    <label class="f">Chave do sondador</label><input id="cfgChave" type="password" autocomplete="off">
+    <label class="f">Chave da geologia (só para quem confere)</label><input id="cfgGeo" type="password" autocomplete="off">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="sm pri" id="cfgSalva">Salvar e testar</button><button class="sm" id="cfgSinc">Sincronizar agora</button></div>
+    <div class="small" id="syncMsg" style="margin-top:6px"></div>
+  </div>
+  <div class="card"><h2>Boletins salvos neste aparelho</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="sm" id="expTodos">Compartilhar todos (1 arquivo)</button>
+    </div>
+    <div id="histLista"></div>
+  </div>
+</section>
+
+<!-- ============ CONTROLE ============ -->
+<section id="t-ctrl" class="hide">
+  <div class="card"><h2>Controle de produção (geologia)</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <label class="btn pri" for="imp">Importar boletins (.json)</label>
+      <input id="imp" type="file" accept=".json,application/json" multiple hidden>
+      <button class="sm" id="usaLocal">Usar os salvos deste aparelho</button>
+      <button class="sm" id="buscaPlan">Buscar da planilha</button>
+      <button class="sm danger" id="limpaCtrl">Limpar controle</button>
+    </div>
+    <label class="f">Mês</label><select id="mes" style="max-width:220px"></select>
+    <div class="small" id="ctrlInfo" style="margin-top:6px"></div>
+  </div>
+  <div class="card"><h2>Produção por dia e sonda</h2>
+    <div class="scroll"><table id="tbProd"></table></div>
+    <div style="margin-top:8px"><button class="sm" id="csvProd">Baixar CSV (colar no Excel)</button></div>
+  </div>
+  <div class="card"><h2>Paradas e atividades (exceto perfuração), em horas</h2><div id="pareto"></div></div>
+  <div class="card"><h2>Conferência do geólogo</h2>
+    <label class="small"><input type="checkbox" id="soPend" style="width:auto;min-height:0"> mostrar só pendentes</label>
+    <div id="confGeo" style="margin-top:6px"></div></div>
+  <div class="card"><h2>Consumo por furo</h2><div class="scroll"><table id="tbCons"></table></div></div>
+  <div class="card"><h2>Vida das coroas (metros perfurados)</h2><div class="scroll"><table id="tbCor"></table></div></div>
+  <div class="card"><h2>Pontos de atenção dos boletins</h2><div id="conf"></div></div>
+</section>
+</main>
+
+<div class="bar" id="barra">
+  <button id="novo">Novo</button>
+  <button class="pri" id="salvar">Salvar</button>
+  <button id="compartilhar">Compartilhar</button>
+</div>
+
+<datalist id="dl-furos"></datalist><datalist id="dl-sondas"></datalist>
+<datalist id="dl-mat"><option>Solo</option><option>Saprólito</option><option>Xisto</option><option>Pegmatito</option><option>Calcissilicática</option><option>Quartzo</option><option>Não recuperado</option></datalist>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function h(tag,props={},...kids){const e=document.createElement(tag);
+  for(const k in props){const v=props[k];if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v);}
+  for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c));}return e;}
+const num=s=>{if(s==null||s==='')return NaN;s=String(s).trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s);};
+const f2=x=>isFinite(x)?x.toFixed(2).replace('.',','):'';
+const f1=x=>isFinite(x)?x.toFixed(1).replace('.',','):'';
+const dbr=d=>d?d.split('-').reverse().join('/'):'';
+const TURNO_MIN=435; /* turno de 7,25 h */
+const hm=m=>Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0');
+const somaDia=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const mins=(a,b)=>{if(!a||!b)return NaN;const[x,y]=a.split(':').map(Number),[p,q]=b.split(':').map(Number);let d=p*60+q-(x*60+y);if(d<0)d+=1440;return d;};
+
+/* ---------- listas do boletim de papel ---------- */
+const COD=[['01','Perfuração'],['02','Deslocamento da sonda'],['03','Instalando sonda'],['04','DDS / check list / deslocamento'],['05','Falta de água'],['06','Parado supervisão/topografia'],['07','Manutenção preventiva'],['08','Manutenção corretiva'],['09','Pescaria'],['10','Tirante'],['11','Falta do sondador/atestado'],['12','Leitura do furo'],['13','Outros (especificar)'],['14','Falta de peças de reposição'],['15','Furo trancado'],['16','Alimentação'],['17','Recortando furo']];
+const CODN=Object.fromEntries(COD);
+const CHECK=[
+ ['1. Organização / limpeza',['Verificar deformações e estado das mangueiras','Verificar limpeza da praça','Limpeza da sonda','Lubrificação da sonda','Verificar projeto','Extintor de incêndio','Fixação da coluna','Condições de EPIs']],
+ ['2. Motor',['Nível do óleo ou vazamentos','Temperatura do óleo','Nível do combustível','Óleo diesel','Óleo lubrificante','Graxa','Bentonita','Óleo solúvel','Testar parada de emergência']],
+ ['3. Unidade de perfuração',['Limpeza do chuck e mordentes de hastes','Bucha e rolamentos','Verificar vazamento','Folgas em parafusos','Verificar trilhos de avanço','Lubrificação dos trilhos','Verificar vazamentos no cilindro de avanço','Filtros nas linhas de pressão da bomba']],
+ ['4. Painel de comando',['Verificar funcionamento dos controles e instrumentos','Verificar vazamento de mangueiras no painel']],
+ ['5. Bomba d\'água',['Verificar nível do óleo da caixa de engrenagens']]];
+const CKNOME={};CHECK.forEach((s,i)=>s[1].forEach((t,j)=>CKNOME[i+'.'+j]=t));
+
+/* ---------- armazenamento local ---------- */
+const KEY='bsd_v1';let semArmazenamento=false;
+function carrega(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j)return Object.assign({bol:{},def:{},draft:null,ctrl:{},prog:{},cfg:{},fila:{}},j);}catch(e){}return{bol:{},def:{},draft:null,ctrl:{},prog:{},cfg:{},fila:{}};}
+let DB=carrega();
+let tPersist=null;
+function persist(){clearTimeout(tPersist);try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){semArmazenamento=true;$('#stat').textContent='⚠ não consegui guardar no aparelho: use Compartilhar';}}
+function persistLento(){clearTimeout(tPersist);tPersist=setTimeout(persist,300);}
+addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist();});
+try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){semArmazenamento=true;$('#stat').textContent='⚠ este navegador não guarda dados: use Compartilhar a cada boletim';}
+
+/* ---------- modelo ---------- */
+const todasParadas=()=>COD.map(([c])=>({cod:c,de:'',ate:'',obs:''}));
+function normalizaParadas(b){if(!Array.isArray(b.paradas))b.paradas=[];for(const [c] of COD)if(!b.paradas.some(p=>p.cod===c))b.paradas.push({cod:c,de:'',ate:'',obs:''});b.paradas.sort((a,z)=>a.cod.localeCompare(z.cod));if(b.plan==null)b.plan='';if(!b.cons)b.cons={diesel:'',bent:'',agua:'',oleo:''};return b;}
+const vazio=()=>{const d=DB.def||{};return{v:1,data:hoje(),turno:'1',furo:'',local:d.local||'',sonda:d.sonda||'',azimute:'',incl:'',sondador:d.sondador||'',auxiliar:d.auxiliar||'',
+  interv:[{de:'',ate:'',rec:'',mat:'',cx:'',diam:'',coroa:''}],revest:[{d:'',m:''},{d:'',m:''}],hini:'',hfim:'',hastes:'',paradas:todasParadas(),plan:'',cons:{diesel:'',bent:'',agua:'',oleo:''},obs:'',check:{},ass:''};};
+let B=normalizaParadas(DB.draft||vazio());
+const idDe=b=>[b.data,'T'+b.turno,b.furo,b.sonda].join('_');
+
+function ultimoDoFuro(furo,data,turno,lista){
+  const key=data+turno;let best=null;
+  for(const b of lista){if(b.furo!==furo)continue;const k=b.data+b.turno;if(k>=key)continue;if(!best||k>best.data+best.turno)best=b;}
+  if(!best)return null;
+  const ates=best.interv.map(r=>num(r.ate)).filter(isFinite);
+  const cxs=best.interv.map(r=>r.cx).filter(Boolean);
+  return{b:best,ate:ates.length?Math.max(...ates):NaN,cx:cxs.length?cxs[cxs.length-1]:''};
+}
+
+/* ---------- cálculos ---------- */
+function calc(b){
+  const iv=b.interv.map(r=>{const de=num(r.de),ate=num(r.ate),rec=num(r.rec);const ok=isFinite(de)&&isFinite(ate)&&ate>de;return{de,ate,rec,av:ok?ate-de:NaN,ok};});
+  const av=iv.reduce((s,r)=>s+(r.ok?r.av:0),0);
+  const rec=iv.reduce((s,r)=>s+(r.ok&&isFinite(r.rec)?r.rec:0),0);
+  const pr=b.paradas.map(p=>({cod:p.cod,min:mins(p.de,p.ate)}));
+  const porCod={};pr.forEach(p=>{if(isFinite(p.min))porCod[p.cod]=(porCod[p.cod]||0)+p.min;});
+  const totMin=Object.values(porCod).reduce((s,x)=>s+x,0);
+  const manut=((porCod['07']||0)+(porCod['08']||0))/60;
+  const hi=num(b.hini),hf=num(b.hfim);
+  const ates=iv.filter(r=>r.ok).map(r=>r.ate);
+  return{iv,av,rec,perd:av-rec,pr,porCod,totMin,manut,perf:(porCod['01']||0)/60,hor:isFinite(hi)&&isFinite(hf)?hf-hi:NaN,ateMax:ates.length?Math.max(...ates):NaN,deMin:iv.filter(r=>r.ok).length?Math.min(...iv.filter(r=>r.ok).map(r=>r.de)):NaN};
+}
+
+/* ---------- conferência ---------- */
+function alertas(b,lista,opc={}){
+  const c=calc(b),out=[];
+  const add=(n,m)=>out.push({n,m});
+  if(!b.furo)add('e','Informe o furo.');
+  if(!b.sonda)add('e','Informe a sonda.');
+  if(!b.sondador)add('w','Sondador não informado.');
+  b.interv.forEach((r,i)=>{
+    const de=num(r.de),ate=num(r.ate),rec=num(r.rec),k='Intervalo '+(i+1)+': ';
+    if(isFinite(de)&&isFinite(ate)&&ate<=de)add('e',k+'o "até" precisa ser maior que o "de".');
+    if(isFinite(rec)&&isFinite(de)&&isFinite(ate)&&ate>de&&rec>(ate-de)+0.005)add('w',k+'recuperação ('+f2(rec)+' m) maior que o avanço ('+f2(ate-de)+' m).');
+    if(i>0){const pa=num(b.interv[i-1].ate);if(isFinite(pa)&&isFinite(de)&&Math.abs(pa-de)>0.005)add('w',k+'o "de" ('+f2(de)+') não continua o "até" do intervalo anterior ('+f2(pa)+').');}
+  });
+  const u=b.furo?ultimoDoFuro(b.furo,b.data,b.turno,lista):null;
+  if(u&&isFinite(u.ate)&&isFinite(c.deMin)&&Math.abs(c.deMin-u.ate)>0.005)add('w','O boletim anterior deste furo ('+dbr(u.b.data)+', '+u.b.turno+'º turno) terminou em '+f2(u.ate)+' m, mas este começa em '+f2(c.deMin)+' m.');
+  const hs=num(b.hastes);
+  if(isFinite(hs)&&isFinite(c.ateMax)&&Math.abs(hs-c.ateMax)>0.5)add('w','Contagem de hastes ('+f2(hs)+' m) difere da profundidade final ('+f2(c.ateMax)+' m) em '+f2(Math.abs(hs-c.ateMax))+' m.');
+  if(isFinite(c.hor)&&c.hor<0)add('e','Horímetro final menor que o inicial.');
+  b.paradas.forEach(p=>{
+    if((p.de&&!p.ate)||(!p.de&&p.ate))add('w','Atividade '+p.cod+' ('+(CODN[p.cod]||'')+'): falta horário de início ou fim.');
+    if(p.cod==='13'&&(p.de||p.ate)&&!(p.obs||'').trim())add('w','Código 13 (Outros) precisa de especificação.');
+  });
+  const rg=b.paradas.filter(p=>p.de&&p.ate).map(p=>{const s=mins('00:00',p.de);return{p,s,e:s+mins(p.de,p.ate)};}).sort((a,z)=>a.s-z.s);
+  for(let i=1;i<rg.length;i++)if(rg[i].s<rg[i-1].e-0.5){add('w','Horários sobrepostos: '+rg[i-1].p.cod+' ('+rg[i-1].p.de+'–'+rg[i-1].p.ate+') e '+rg[i].p.cod+' ('+rg[i].p.de+'–'+rg[i].p.ate+').');break;}
+  const pl=num(b.plan);
+  if(isFinite(pl)&&isFinite(c.ateMax)&&c.ateMax>pl+0.005)add('w','Profundidade ('+f2(c.ateMax)+' m) passou da metragem planejada ('+f2(pl)+' m).');
+  if(b.furo&&!isFinite(pl))add('w','Metragem planejada do furo não informada.');
+  if(c.totMin>TURNO_MIN+5)add('w','Atividades somam '+hm(c.totMin)+', mais que o turno de '+hm(TURNO_MIN)+'.');
+  if(c.totMin>0&&c.totMin<TURNO_MIN-15&&!opc.rascunho)add('w','Atividades somam '+hm(c.totMin)+' de '+hm(TURNO_MIN)+'. Faltam horários?');
+  const nao=Object.entries(b.check||{}).filter(([k,v])=>v.s==='nao');
+  nao.forEach(([k,v])=>{if(!(v.o||'').trim())add('w','Check list: "'+CKNOME[k]+'" marcado NÃO sem observação.');});
+  if(nao.length)add('w','Check list com '+nao.length+' item(ns) NÃO.');
+  if(!opc.rascunho&&Object.keys(b.check||{}).length===0)add('w','Check list não preenchido.');
+  if(!b.ass)add('w','Sem assinatura do sondador.');
+  return out;
+}
+
+/* ---------- tela: boletim ---------- */
+const CAMPOS=['data','turno','furo','sonda','local','sondador','auxiliar','azimute','incl','plan','hini','hfim','hastes','obs'];
+function bind(){
+  for(const k of CAMPOS){const el=$('#'+k);el.value=B[k]??'';el.oninput=()=>{B[k]=el.value;if(k==='furo'){B.furo=B.furo.toUpperCase().trim();}if(k==='furo'||k==='data'||k==='turno')auto();salvaRascunho();derivados();};}
+  for(const k of['diesel','bent','agua','oleo']){const el=$('#c_'+k);el.value=B.cons[k]??'';el.oninput=()=>{B.cons[k]=el.value;salvaRascunho();derivados();};}
+  furoAnt=B.furo||'';
+  $('#furo').onchange=()=>{const n=B.furo.toUpperCase().trim();$('#furo').value=B.furo=n;
+    if(furoAnt&&furoAnt!==n){for(const k of['plan','azimute','incl','local'])B[k]='';const r0=B.interv[0];if(r0&&!r0.ate){r0.de='';r0.diam='';r0.coroa='';}}
+    furoAnt=n;auto(true);rows();derivados();salvaRascunho();};
+}
+let furoAnt='';
+function rascunhoSujo(){const tem=B.interv.some(r=>r.de||r.ate||r.rec)||B.paradas.some(p=>p.de||p.ate)||Object.keys(B.check||{}).length>0;
+  if(!tem)return false;const sv=DB.bol[idDe(B)];return !sv||JSON.stringify(sv)!==JSON.stringify(B);}
+function salvaRascunho(){DB.draft=B;persistLento();}
+function auto(forca){
+  const u=B.furo?ultimoDoFuro(B.furo,B.data,B.turno,Object.values(DB.bol)):null,pg=B.furo?(DB.prog||{})[B.furo]:null;
+  const d=$('#dica-furo');
+  d.textContent=u?'Último registro deste furo: '+dbr(u.b.data)+' ('+u.b.turno+'º turno), profundidade '+f2(u.ate)+' m'+(u.cx?', última(s) caixa(s): '+u.cx:'')+'.':(B.furo?(pg?'Furo da programação, ainda sem boletim neste aparelho.':'Primeiro boletim deste furo neste aparelho.'):'');
+  if(forca&&B.furo){
+    const src=[pg?{plan:pg.plan,azimute:pg.az,incl:pg.incl,local:pg.local}:null,u?{plan:u.b.plan,azimute:u.b.azimute,incl:u.b.incl,local:u.b.local,sonda:u.b.sonda}:null].filter(Boolean);
+    for(const k of['plan','azimute','incl','local','sonda'])if(!B[k])for(const o of src)if(o[k]){B[k]=o[k];break;}
+    if(u&&isFinite(u.ate)){const r0=B.interv[0];if(r0&&!r0.de&&!r0.ate)r0.de=f2(u.ate);}
+    if(u){const r0=B.interv[0],ult=u.b.interv[u.b.interv.length-1]||{};if(r0&&!r0.diam)r0.diam=ult.diam||'';if(r0&&!r0.coroa)r0.coroa=ult.coroa||'';}
+    for(const k of['plan','azimute','incl','local','sonda'])$('#'+k).value=B[k]??'';
+  }
+}
+function sel(val,onin,ops){const e=h('select',{},...ops.map(o=>h('option',{value:o},o||'—')));e.value=val||'';e.onchange=()=>{onin(e.value);salvaRascunho();derivados();};return e;}
+function inp(val,onin,opts={}){const e=h('input',Object.assign({value:val??''},opts));e.oninput=()=>{onin(e.value);salvaRascunho();derivados();};return e;}
+function rows(){
+  // intervalos
+  const box=$('#interv');box.replaceChildren();
+  B.interv.forEach((r,i)=>{
+    const el=h('div',{class:'rw'},
+      h('div',{class:'grid3'},
+        h('div',{},h('label',{class:'f'},'De (m)'),inp(r.de,v=>r.de=v,{inputmode:'decimal'})),
+        h('div',{},h('label',{class:'f'},'Até (m)'),inp(r.ate,v=>r.ate=v,{inputmode:'decimal'})),
+        h('div',{},h('label',{class:'f'},'Avanço'),h('div',{class:'calc av'}))),
+      h('div',{class:'grid3',style:'margin-top:6px'},
+        h('div',{},h('label',{class:'f'},'Recuperação (m)'),inp(r.rec,v=>r.rec=v,{inputmode:'decimal'})),
+        h('div',{},h('label',{class:'f'},'Rec. %'),h('div',{class:'calc rp'})),
+        h('div',{},h('label',{class:'f'},'Caixas nº'),inp(r.cx,v=>r.cx=v,{placeholder:'ex.: 12-14'}))),
+      h('div',{class:'grid2'},
+        h('div',{},h('label',{class:'f'},'Diâmetro'),sel(r.diam,v=>r.diam=v,['','PQ','HQ','NQ','BQ'])),
+        h('div',{},h('label',{class:'f'},'Coroa nº'),inp(r.coroa,v=>r.coroa=v,{placeholder:'ex.: C-14'}))),
+      h('div',{class:'grid2'},
+        h('div',{style:'grid-column:1/-1'},h('label',{class:'f'},'Material atravessado'),inp(r.mat,v=>r.mat=v,{list:'dl-mat'}))),
+      h('div',{style:'margin-top:6px;text-align:right'},B.interv.length>1?h('button',{class:'sm danger',onclick:()=>{B.interv.splice(i,1);salvaRascunho();rows();derivados();}},'Remover'):null));
+    box.append(el);
+  });
+  // revestimento
+  const rv=$('#revest');rv.replaceChildren();
+  B.revest.forEach(r=>rv.append(h('div',{class:'grid',style:'margin-bottom:6px'},
+    h('div',{},h('label',{class:'f'},'Diâmetro'),inp(r.d,v=>r.d=v,{placeholder:'ex.: HW'})),
+    h('div',{},h('label',{class:'f'},'Metros'),inp(r.m,v=>r.m=v,{inputmode:'decimal'})))));
+  // atividades e paradas: as 17 listadas
+  const pb=$('#paradas');pb.replaceChildren();
+  COD.forEach(([cod,nome])=>{
+    const bloco=h('div',{class:'pc','data-cod':cod},h('div',{class:'pch'},h('span',{},h('b',{},cod),' · '+nome),h('span',{class:'pcd'},'')));
+    const ent=B.paradas.filter(p=>p.cod===cod);
+    ent.forEach(p=>{
+      const t1=h('input',{type:'time',value:p.de||''}),t2=h('input',{type:'time',value:p.ate||''});
+      t1.oninput=()=>{p.de=t1.value;salvaRascunho();derivados();};t2.oninput=()=>{p.ate=t2.value;salvaRascunho();derivados();};
+      bloco.append(h('div',{class:'pe'},t1,t2,ent.length>1?h('button',{class:'sm danger',onclick:()=>{B.paradas.splice(B.paradas.indexOf(p),1);salvaRascunho();rows();derivados();}},'×'):h('span')));
+      if(cod==='13'||p.obs||obsAbertas.has(p))bloco.append(h('div',{style:'margin-bottom:4px'},inp(p.obs,v=>p.obs=v,{placeholder:cod==='13'?'Especifique (obrigatório)':'Observação'})));
+    });
+    bloco.append(h('div',{class:'pbtns'},
+      h('button',{class:'sm',onclick:()=>{B.paradas.push({cod,de:'',ate:'',obs:''});B.paradas.sort((a,z)=>a.cod.localeCompare(z.cod));salvaRascunho();rows();derivados();}},'+ horário'),
+      cod!=='13'?h('button',{class:'sm',onclick:()=>{obsAbertas.add(ent[ent.length-1]);rows();}},'obs'):null));
+    pb.append(bloco);
+  });
+}
+const obsAbertas=new WeakSet();
+function profAtual(furo){let m=NaN;const id=idDe(B),todos=Object.assign({},DB.ctrl,DB.bol);
+  for(const k in todos){if(k===id)continue;const b=todos[k];if(b.furo!==furo)continue;const a=calc(b).ateMax;if(isFinite(a))m=isFinite(m)?Math.max(m,a):a;}
+  const a=calc(B).ateMax;if(B.furo===furo&&isFinite(a))m=isFinite(m)?Math.max(m,a):a;return m;}
+function cabecalho(){
+  const f=B.furo,pl=num(B.plan),at=f?profAtual(f):NaN,falta=pl-at;
+  $('#cFuro').textContent=f||'—';$('#cPlan').textContent=isFinite(pl)?f2(pl)+' m':'—';$('#cAtual').textContent=isFinite(at)?f2(at)+' m':'—';
+  $('#cFalta').textContent=isFinite(falta)?(falta>0.005?f2(falta)+' m':'atingida'):'—';
+  const cab=$('#cab');cab.classList.toggle('stop',isFinite(falta)&&falta<=0.005);cab.classList.toggle('warn',isFinite(falta)&&falta>0.005&&falta<=10);
+}
+function derivados(){
+  const c=calc(B);
+  $$('#interv .rw').forEach((el,i)=>{const r=c.iv[i];if(!r)return;
+    el.querySelector('.av').innerHTML=r.ok?'<b>'+f2(r.av)+'</b> m':'–';
+    el.querySelector('.rp').innerHTML=r.ok&&isFinite(r.rec)?'<b>'+Math.round(100*r.rec/r.av)+'</b> %':'–';});
+  $('#totInt').innerHTML='<span>Avanço <b>'+f2(c.av)+'</b> m</span><span>Recuperado <b>'+f2(c.rec)+'</b> m</span><span>Recuperação <b>'+(c.av>0?Math.round(100*c.rec/c.av)+'%':'–')+'</b></span>';
+  $('#resumo').innerHTML='<span>Avanço <b>'+f2(c.av)+'</b> m</span><span>Metragem rec. <b>'+f2(c.rec)+'</b> m</span><span>Metragem perdida <b>'+f2(c.perd)+'</b> m</span><span>Horímetro total <b>'+(isFinite(c.hor)?f1(c.hor)+' h':'–')+'</b></span>';
+  $$('#paradas .pc').forEach(el=>{const m=c.porCod[el.dataset.cod]||0;el.classList.toggle('used',m>0);el.querySelector('.pcd').textContent=m>0?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):'';});
+  cabecalho();
+  $('#totPar').innerHTML='<span>Total <b>'+hm(c.totMin)+'</b> de '+hm(TURNO_MIN)+'</span><span>Perfuração <b>'+hm(c.perf*60)+'</b></span><span>Manutenção <b>'+hm(c.manut*60)+'</b></span>';
+  const al=alertas(B,Object.values(DB.bol),{rascunho:true}),box=$('#alertas');box.replaceChildren();
+  if(!al.length)box.append(h('div',{class:'al o'},'Nada a conferir.'));
+  al.forEach(a=>box.append(h('div',{class:'al '+a.n},a.m)));
+  renderCheck(false);
+  bannerConf();
+  const trava=!!B.conf;$$('#t-boletim input,#t-boletim select,#t-boletim textarea,#t-boletim button,#t-check input,#t-check button').forEach(e=>e.disabled=trava);
+}
+function bannerConf(){const e=$('#bConf');e.replaceChildren();if(B.conf)e.append(h('div',{class:'banner ok'},'🔒 Conferido pelo geólogo '+B.conf.por+' em '+dbr((B.conf.em||'').slice(0,10))+'. Este boletim não pode mais ser alterado. Use "Novo" para o próximo turno.'));}
+
+$('#addInt').onclick=()=>{const u=B.interv[B.interv.length-1],a=num(u&&u.ate);B.interv.push({de:isFinite(a)?f2(a):'',ate:'',rec:'',mat:'',cx:'',diam:(u&&u.diam)||'',coroa:(u&&u.coroa)||''});salvaRascunho();rows();derivados();};
+
+/* ---------- check list ---------- */
+function renderCheck(full=true){
+  const nao=Object.values(B.check).filter(v=>v.s==='nao').length,ok=Object.values(B.check).filter(v=>v.s==='ok').length,tot=Object.keys(CKNOME).length;
+  $('#ckResumo').textContent=ok+' OK · '+nao+' NÃO · '+(tot-ok-nao)+' sem resposta (de '+tot+')';
+  if(!full&&$('#ckLista').children.length)return;
+  const box=$('#ckLista');box.replaceChildren();
+  CHECK.forEach((s,i)=>{box.append(h('div',{class:'sec'},s[0]));
+    s[1].forEach((t,j)=>{const k=i+'.'+j,v=B.check[k]||{};
+      const bo=h('button',{class:'ok'+(v.s==='ok'?' on':'')},'OK'),bn=h('button',{class:'no'+(v.s==='nao'?' on':'')},'NÃO');
+      const ob=h('input',{placeholder:'Observação',value:v.o||''});ob.style.display=v.s==='nao'?'':'none';
+      const set=s2=>{B.check[k]=Object.assign(B.check[k]||{},{s:B.check[k]&&B.check[k].s===s2?'':s2});bo.classList.toggle('on',B.check[k].s==='ok');bn.classList.toggle('on',B.check[k].s==='nao');ob.style.display=B.check[k].s==='nao'?'':'none';salvaRascunho();derivados();};
+      bo.onclick=()=>set('ok');bn.onclick=()=>set('nao');
+      ob.oninput=()=>{B.check[k]=Object.assign(B.check[k]||{},{o:ob.value});salvaRascunho();derivados();};
+      box.append(h('div',{class:'ck'},h('span',{},t),bo,bn,ob));});});
+}
+$('#tudoOk').onclick=()=>{for(const k in CKNOME)B.check[k]=Object.assign(B.check[k]||{},{s:'ok'});salvaRascunho();renderCheck(true);derivados();};
+
+/* ---------- assinatura ---------- */
+(function(){const cv=$('#ass'),cx=cv.getContext('2d');let d=false,tem=false;
+  cx.lineWidth=4;cx.lineCap='round';cx.strokeStyle='#111';
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
+  cv.addEventListener('pointerdown',e=>{if(B.conf)return;d=true;const[x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!d)return;const[x,y]=pos(e);cx.lineTo(x,y);cx.stroke();tem=true;});
+  const fim=()=>{if(d&&tem){B.ass=cv.toDataURL('image/png');salvaRascunho();derivados();}d=false;};
+  cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim);
+  $('#limpaAss').onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);B.ass='';tem=false;salvaRascunho();derivados();};
+  window.desenhaAss=()=>{cx.clearRect(0,0,cv.width,cv.height);tem=false;if(B.ass){const im=new Image();im.onload=()=>cx.drawImage(im,0,0);im.src=B.ass;}};
+})();
+
+/* ---------- resumo em texto (WhatsApp) ---------- */
+function resumoTexto(b){
+  const c=calc(b),nao=Object.entries(b.check||{}).filter(([k,v])=>v.s==='nao');
+  const L=['BOLETIM DE SONDAGEM',dbr(b.data)+' · '+b.turno+'º turno · Sonda '+(b.sonda||'?'),'Furo '+(b.furo||'?')+(b.incl?' · incl. '+b.incl+'°':'')+(b.azimute?' · azim. '+b.azimute+'°':''),
+    'Sondador: '+(b.sondador||'?'),
+    'Avanço: '+f2(c.av)+' m'+(isFinite(c.deMin)?' (de '+f2(c.deMin)+' a '+f2(c.ateMax)+')':''),
+    'Recuperação: '+f2(c.rec)+' m ('+(c.av>0?Math.round(100*c.rec/c.av):'–')+'%) · Perdida: '+f2(c.perd)+' m'];
+  const par=Object.entries(c.porCod).filter(([k])=>k!=='01').sort((a,b)=>b[1]-a[1]);
+  if(par.length)L.push('Paradas: '+par.map(([k,m])=>CODN[k]+' '+hm(m)).join('; '));
+  L.push('Perfuração: '+hm(c.perf*60)+' · Manutenção: '+hm(c.manut*60));
+  {const k=b.cons||{},t=[['Diesel',k.diesel,'L'],['Bentonita',k.bent,'kg'],['Água',k.agua,'m³'],['Óleo solúvel',k.oleo,'L']].filter(x=>isFinite(num(x[1]))).map(x=>x[0]+' '+x[1]+' '+x[2]);if(t.length)L.push('Consumo: '+t.join('; '));}
+  if(nao.length)L.push('Check list NÃO: '+nao.map(([k,v])=>CKNOME[k]+(v.o?' ('+v.o+')':'')).join('; '));
+  if(b.obs)L.push('Obs.: '+b.obs);
+  return L.join('\n');
+}
+
+/* ---------- salvar / compartilhar ---------- */
+function baixar(nome,blob){const a=h('a',{href:URL.createObjectURL(blob),download:nome});document.body.append(a);a.click();a.remove();}
+const nomeArq=b=>('boletim_'+b.data+'_T'+b.turno+'_'+b.furo+'_'+b.sonda+'.json').replace(/[^\w.\-]+/g,'_');
+async function enviar(nome,obj,texto){
+  const blob=new Blob([JSON.stringify(obj)],{type:'application/json'});
+  try{const file=new File([blob],nome,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:nome,text:texto||''});return;}}
+  catch(e){if(e&&e.name==='AbortError')return;}
+  baixar(nome,blob);
+}
+function validaSalvar(){
+  if(B.conf){alert('Este boletim foi conferido pelo geólogo ('+B.conf.por+') e não pode mais ser alterado.');return false;}
+  const falt=[];if(!B.furo)falt.push('furo');if(!B.sonda)falt.push('sonda');if(!B.data)falt.push('data');
+  if(falt.length){alert('Preencha: '+falt.join(', ')+'.');return false;}
+  const al=alertas(B,Object.values(DB.bol)).filter(a=>a.n==='e');
+  if(al.length){alert('Corrija antes de salvar:\n- '+al.map(a=>a.m).join('\n- '));return false;}
+  return true;
+}
+function salvar(){
+  if(!validaSalvar())return false;
+  const id=idDe(B);
+  if(DB.bol[id]&&!confirm('Já existe um boletim deste furo, sonda, data e turno. Substituir?'))return false;
+  DB.bol[id]=JSON.parse(JSON.stringify(B));marcaFila(id);
+  DB.def={sondador:B.sondador,sonda:B.sonda,local:B.local};
+  DB.prog=DB.prog||{};{const g=DB.prog[B.furo]||{};DB.prog[B.furo]=Object.assign(g,{plan:B.plan||g.plan||'',az:B.azimute||g.az||'',incl:B.incl||g.incl||'',local:B.local||g.local||''});}
+  persist();listas();sincroniza();
+  const al=alertas(B,Object.values(DB.bol)).filter(a=>a.n==='w');
+  alert('Boletim salvo.'+(al.length?'\n\nAtenção:\n- '+al.slice(0,6).map(a=>a.m).join('\n- '):''));
+  return true;
+}
+$('#salvar').onclick=salvar;
+$('#compartilhar').onclick=async()=>{if(!validaSalvar())return;DB.bol[idDe(B)]=JSON.parse(JSON.stringify(B));marcaFila(idDe(B));persist();listas();sincroniza();await enviar(nomeArq(B),B,resumoTexto(B));};
+$('#novo').onclick=()=>{if(!confirm('Começar um boletim novo? O que não foi salvo será perdido.'))return;const d={sondador:B.sondador,sonda:B.sonda,local:B.local};
+  const antes=B;B=vazio();Object.assign(B,{sondador:d.sondador,sonda:d.sonda,local:d.local});
+  if(antes.turno==='3'){B.turno='1';B.data=somaDia(antes.data,1);}else{B.turno=String(+antes.turno+1);B.data=antes.data;}B.furo=antes.furo;B.plan=antes.plan;auto(true);mostra();};
+
+/* ---------- salvos ---------- */
+function renderHist(){
+  const box=$('#histLista');box.replaceChildren();
+  const L=Object.entries(DB.bol).sort((a,b)=>(b[1].data+b[1].turno).localeCompare(a[1].data+a[1].turno));
+  if(!L.length){box.append(h('div',{class:'small'},'Nenhum boletim salvo ainda.'));return;}
+  for(const [id,b] of L){const c=calc(b);
+    box.append(h('div',{class:'item'},h('div',{},h('b',{},dbr(b.data)+' · '+b.turno+'º turno · '+b.furo),h('div',{class:'small'},'Sonda '+b.sonda+' · avanço '+f2(c.av)+' m · rec. '+(c.av>0?Math.round(100*c.rec/c.av)+'%':'–')),h('div',{class:'small'},statusTxt(id,b))),
+      h('div',{style:'display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end'},
+        h('button',{class:'sm',onclick:()=>{if(rascunhoSujo()&&!confirm('Há um boletim em andamento que não foi salvo. Abrir este e descartar o rascunho?'))return;B=normalizaParadas(JSON.parse(JSON.stringify(b)));DB.draft=B;persist();mostra();vai('boletim');}},'Abrir'),
+        h('button',{class:'sm',onclick:()=>enviar(nomeArq(b),b,resumoTexto(b))},'Enviar'),
+        h('button',{class:'sm danger',onclick:()=>{if(confirm('Excluir este boletim salvo?')){delete DB.bol[id];persist();renderHist();listas();}}},'×'))));}
+}
+$('#expTodos').onclick=()=>enviar('boletins_'+hoje()+'.json',Object.values(DB.bol),'Boletins de sondagem');
+
+/* ---------- controle (geologia) ---------- */
+const TURNOS=['1','2','3'];
+function lista(){return Object.values(DB.ctrl);}
+function meses(){return[...new Set(lista().map(b=>b.data.slice(0,7)))].sort();}
+function agrega(L){
+  const g=new Map();
+  for(const b of L){const k=b.sonda+'|'+b.data;if(!g.has(k))g.set(k,{sonda:b.sonda,data:b.data,t:{},furos:new Map(),manut:0,obs:[]});
+    const x=g.get(k),c=calc(b);x.t[b.turno]=(x.t[b.turno]||0)+c.av;
+    const f=x.furos.get(b.furo)||{av:0,ate:NaN,plan:''};if(b.plan)f.plan=b.plan;f.av+=c.av;if(isFinite(c.ateMax))f.ate=isFinite(f.ate)?Math.max(f.ate,c.ateMax):c.ateMax;x.furos.set(b.furo,f);
+    x.manut+=c.manut;x.n=(x.n||0)+1;x.nc=(x.nc||0)+(b.conf?1:0);
+    const o=[b.obs,...b.paradas.filter(p=>p.obs).map(p=>(CODN[p.cod]||p.cod)+': '+p.obs)].filter(Boolean).join(' | ');if(o)x.obs.push(b.turno+'º: '+o);}
+  const rows=[...g.values()].sort((a,b)=>a.sonda.localeCompare(b.sonda)||a.data.localeCompare(b.data));
+  let ac=0,ps=null,pm=null;
+  for(const r of rows){if(r.sonda!==ps||r.data.slice(0,7)!==pm){ac=0;ps=r.sonda;pm=r.data.slice(0,7);}
+    r.dia=TURNOS.reduce((s,t)=>s+(r.t[t]||0),0);ac+=r.dia;r.ac=ac;}
+  return rows;
+}
+function renderCtrl(){
+  const ms=meses(),sel=$('#mes'),atual=sel.value;sel.replaceChildren(h('option',{value:''},'Todos'),...ms.map(m=>h('option',{value:m,selected:m===atual},m.split('-').reverse().join('/'))));
+  const mes=sel.value,L=lista().filter(b=>!mes||b.data.startsWith(mes));
+  $('#ctrlInfo').textContent=lista().length+' boletim(ns) carregado(s)'+(mes?', '+L.length+' no mês':'')+'.';
+  const rows=agrega(L),tb=$('#tbProd');tb.replaceChildren();
+  tb.append(h('tr',{},['Data','Sonda','Furo(s)','1º turno (m)','2º turno (m)','3º turno (m)','Total dia (m)','Acum. mês (m)','Manut. (h)','Conferido','Observações'].map((t,i)=>h('th',{class:(i<3||i===10)?'l':''},t))));
+  for(const r of rows){
+    const fur=[...r.furos].map(([f,x])=>f+' ('+(isFinite(x.ate)?'até '+f2(x.ate)+' m':'–')+(isFinite(num(x.plan))?' de '+f2(num(x.plan))+' m':'')+')').join('; ');
+    tb.append(h('tr',{},h('td',{class:'l'},dbr(r.data)),h('td',{class:'l'},r.sonda),h('td',{class:'l'},fur),
+      ...TURNOS.map(t=>h('td',{},r.t[t]!=null?f2(r.t[t]):'–')),h('td',{},h('b',{},f2(r.dia))),h('td',{},f2(r.ac)),h('td',{},r.manut?f2(r.manut):'0'),h('td',{},r.nc+'/'+r.n+(r.nc===r.n?' ✓':'')),h('td',{class:'l'},r.obs.join(' / '))));}
+  if(!rows.length)tb.append(h('tr',{},h('td',{class:'l',colspan:11},'Importe os boletins (.json) enviados pelos sondadores.')));
+  // pareto
+  const tot={};L.forEach(b=>{const c=calc(b);for(const k in c.porCod)if(k!=='01')tot[k]=(tot[k]||0)+c.porCod[k]/60;});
+  const pr=Object.entries(tot).sort((a,b)=>b[1]-a[1]),soma=pr.reduce((s,x)=>s+x[1],0),box=$('#pareto');box.replaceChildren();
+  let ac=0;if(!pr.length)box.append(h('div',{class:'small'},'Sem paradas registradas.'));
+  for(const [k,v] of pr){ac+=v;box.append(h('div',{class:'pb'},h('span',{},k+' · '+CODN[k]),h('div',{style:'background:#eef2f6;border-radius:3px'},h('i',{style:'width:'+(100*v/pr[0][1])+'%'})),h('span',{},f2(v)+' h · '+Math.round(100*ac/soma)+'%')));}
+  if(pr.length)box.append(h('div',{class:'small'},'A última coluna é o percentual acumulado (Pareto). Total: '+f2(soma)+' h.'));
+  // conferência
+  const cf=$('#conf');cf.replaceChildren();let n=0;
+  for(const b of L.sort((a,b)=>(a.data+a.turno).localeCompare(b.data+b.turno))){
+    const al=alertas(b,lista()).filter(a=>!/assinatura/.test(a.m)||true);
+    if(!al.length)continue;n++;
+    cf.append(h('div',{style:'margin-bottom:8px'},h('b',{},dbr(b.data)+' · '+b.turno+'º turno · '+b.furo+' · sonda '+b.sonda+' · '+(b.sondador||'sem sondador')),al.map(a=>h('div',{class:'al '+a.n},a.m))));}
+  if(!n)cf.append(h('div',{class:'al o'},L.length?'Nenhum ponto de atenção nos boletins carregados.':'Sem boletins carregados.'));
+  renderConfGeo(L);renderCons(L);
+}
+async function importa(files){
+  let n=0;
+  for(const f of files){try{const j=JSON.parse(await f.text());for(const b of Array.isArray(j)?j:[j]){if(b&&b.data&&b.interv){DB.ctrl[idDe(b)]=b;n++;}}}catch(e){alert('Não consegui ler '+f.name);}}
+  persist();renderCtrl();alert(n+' boletim(ns) importado(s).');
+}
+$('#imp').onchange=async e=>{await importa([...e.target.files]);e.target.value='';};
+$('#usaLocal').onclick=()=>{Object.assign(DB.ctrl,JSON.parse(JSON.stringify(DB.bol)));persist();renderCtrl();};
+$('#limpaCtrl').onclick=()=>{if(confirm('Limpar o controle? Os boletins salvos no aparelho não são apagados.')){DB.ctrl={};persist();renderCtrl();}};
+$('#mes').onchange=renderCtrl;$('#soPend').onchange=renderCtrl;
+$('#csvProd').onclick=()=>{const mes=$('#mes').value,rows=agrega(lista().filter(b=>!mes||b.data.startsWith(mes)));
+  const l=['DATA;SONDA;FURO;TURNO_1_M;TURNO_2_M;TURNO_3_M;TOTAL_DIA_M;ACUM_MES_M;MANUTENCAO_H;PLANEJADA_M;ATUAL_M;CONFERIDO;OBSERVACOES'];
+  for(const r of rows)l.push([dbr(r.data),r.sonda,[...r.furos.keys()].join(' / '),...TURNOS.map(t=>r.t[t]!=null?f2(r.t[t]):''),f2(r.dia),f2(r.ac),f2(r.manut),[...r.furos.values()].map(x=>isFinite(num(x.plan))?f2(num(x.plan)):'').join(' / '),[...r.furos.values()].map(x=>f2(x.ate)).join(' / '),r.nc+'/'+r.n,r.obs.join(' / ').replace(/;/g,',')].join(';'));
+  baixar('controle_producao.csv',new Blob(['\uFEFF'+l.join('\n')],{type:'text/csv'}));};
+
+/* ---------- navegação ---------- */
+function vai(t){$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('main > section').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+t));
+  $('#barra').classList.toggle('hide',t==='hist'||t==='ctrl'||t==='furos');
+  if(t==='check'){renderCheck(true);derivados();}if(t==='furos')renderFuros();if(t==='hist')renderHist();if(t==='ctrl')renderCtrl();window.scrollTo(0,0);}
+$$('nav.tabs button').forEach(b=>b.onclick=()=>vai(b.dataset.t));
+/* ---------- programação de furos ---------- */
+function profSalvos(f){let m=NaN;for(const b of Object.values(Object.assign({},DB.ctrl,DB.bol))){if(b.furo!==f)continue;const a=calc(b).ateMax;if(isFinite(a))m=isFinite(m)?Math.max(m,a):a;}return m;}
+function renderFuros(){
+  const box=$('#furosLista');box.replaceChildren();
+  const nomes=[...new Set([...Object.keys(DB.prog||{}),...Object.values(DB.bol).map(b=>b.furo)])].filter(Boolean).sort();
+  if(!nomes.length){box.append(h('div',{class:'small'},'Nenhum furo ainda. Adicione abaixo, importe a programação ou salve um boletim.'));return;}
+  for(const f of nomes){const g=(DB.prog||{})[f]||{},pl=num(g.plan),at=profSalvos(f),pct=isFinite(pl)&&isFinite(at)&&pl>0?Math.min(100,100*at/pl):0;
+    box.append(h('div',{class:'item',style:'display:block'},
+      h('div',{style:'display:flex;justify-content:space-between;gap:8px'},h('b',{},f),h('span',{class:'small'},(isFinite(at)?f2(at):'0,00')+' / '+(isFinite(pl)?f2(pl):'?')+' m')),
+      h('div',{class:'prog',style:'margin:6px 0'},h('i',{style:'width:'+pct+'%'})),
+      h('div',{style:'display:flex;gap:6px;flex-wrap:wrap'},
+        h('button',{class:'sm pri',onclick:()=>iniciaFuro(f)},'Iniciar boletim'),
+        h('button',{class:'sm',onclick:()=>{$('#pf').value=f;$('#pp').value=g.plan||'';$('#pa').value=g.az||'';$('#pi').value=g.incl||'';$('#pl').value=g.local||'';$('#pf').scrollIntoView();}},'Editar'),
+        h('button',{class:'sm danger',onclick:()=>{if(confirm('Remover '+f+' da programação? Os boletins salvos não são apagados.')){delete DB.prog[f];persist();renderFuros();}}},'×'))));}
+}
+function iniciaFuro(f){
+  const em=B.interv.some(r=>r.de||r.ate)||(B.furo&&B.furo!==f);
+  if(em&&!confirm('Há um boletim em andamento. Trocar para o furo '+f+'? O que não foi salvo será perdido.'))return;
+  const antes=B;B=vazio();Object.assign(B,{sondador:antes.sondador,sonda:antes.sonda,turno:antes.turno});B.local='';B.furo=f;
+  auto(true);DB.draft=B;persist();mostra();vai('boletim');
+}
+function importaProg(txt){
+  let n=0;txt=(txt||'').trim();DB.prog=DB.prog||{};
+  if(txt[0]==='{'||txt[0]==='['){try{const j=JSON.parse(txt),o=j.prog||j;for(const k in o){const g=o[k];if(g&&typeof g==='object'){DB.prog[k.toUpperCase().trim()]={plan:g.plan||'',az:g.az||'',incl:g.incl||'',local:g.local||''};n++;}}}catch(e){}}
+  else for(const l of txt.split(/\r?\n/)){const p=l.split(/;|\t/).map(x=>x.trim());if(!p[0]||!isFinite(num(p[1])))continue;
+    DB.prog[p[0].toUpperCase()]={plan:p[1]||'',az:p[2]||'',incl:p[3]||'',local:p[4]||''};n++;}
+  persist();renderFuros();listas();alert(n+' furo(s) importado(s).');
+}
+$('#addFuro').onclick=()=>{const f=$('#pf').value.toUpperCase().trim();if(!f||!isFinite(num($('#pp').value))){alert('Informe o furo e a metragem planejada.');return;}
+  DB.prog=DB.prog||{};DB.prog[f]={plan:$('#pp').value.trim(),az:$('#pa').value.trim(),incl:$('#pi').value.trim(),local:$('#pl').value.trim()};
+  for(const id of['pf','pp','pa','pi','pl'])$('#'+id).value='';persist();renderFuros();listas();};
+$('#impCola').onclick=()=>{importaProg($('#pcola').value);$('#pcola').value='';};
+$('#impProg').onchange=async e=>{for(const f of e.target.files)importaProg(await f.text());e.target.value='';};
+$('#envProg').onclick=()=>enviar('programacao_furos.json',{prog:DB.prog||{}},'Programação de furos');
+function listas(){
+  const fs=new Set(Object.keys(DB.prog||{})),ss=new Set();Object.values(DB.bol).concat(Object.values(DB.ctrl)).forEach(b=>{if(b.furo)fs.add(b.furo);if(b.sonda)ss.add(b.sonda);});
+  $('#dl-furos').replaceChildren(...[...fs].sort().map(v=>h('option',{value:v})));$('#dl-sondas').replaceChildren(...[...ss].sort().map(v=>h('option',{value:v})));
+}
+function mostra(){normalizaParadas(B);bind();auto(false);rows();derivados();renderCheck(true);desenhaAss();}
+listas();mostra();vai('boletim');
+
+/* ---------- instalação no celular (PWA) e armazenamento ---------- */
+let promptInst=null;
+const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function aviso(){const a=$('#avisoApp');a.replaceChildren();
+  if(location.protocol==='file:')a.append(h('div',{class:'banner'},'Você abriu o arquivo direto do celular. Assim o navegador pode não guardar os dados. Abra pelo link da página e instale: menu ⋮ do Chrome → Instalar app.'));
+  else if(!instalado){if(promptInst)a.append(h('div',{class:'banner ok'},'Instale no celular para usar sem sinal. ',h('button',{class:'sm pri',onclick:instalar},'Instalar')));
+    else a.append(h('div',{class:'banner ok'},'Para usar sem sinal, instale: menu ⋮ do Chrome → Instalar app (ou Adicionar à tela inicial).'));}
+}
+async function instalar(){if(!promptInst)return;promptInst.prompt();await promptInst.userChoice;promptInst=null;aviso();}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;aviso();});
+window.addEventListener('appinstalled',()=>{promptInst=null;aviso();});
+aviso();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(ok=>{if(ok&&!semArmazenamento)$('#stat').textContent='dados protegidos';});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- conferência do geólogo, consumo e coroas ---------- */
+function statusTxt(id,b){const c=DB.cfg||{};
+  if(b.conf)return '🔒 Conferido por '+b.conf.por+' em '+dbr((b.conf.em||'').slice(0,10));
+  if(c.url&&DB.fila&&DB.fila[id])return '⏳ Aguardando envio';
+  if(b.enviado)return '✓ Enviado à planilha';return '';}
+function renderConfGeo(L){
+  const box=$('#confGeo');box.replaceChildren();const so=$('#soPend').checked;
+  const ord=[...L].sort((a,b)=>(a.data+a.turno).localeCompare(b.data+b.turno)),nc=ord.filter(b=>b.conf).length;
+  box.append(h('div',{class:'small',style:'margin-bottom:6px'},nc+' conferido(s) de '+ord.length+'. Pendentes: '+(ord.length-nc)+'.'));
+  for(const b of ord){if(so&&b.conf)continue;const id=idDe(b),c=calc(b),al=alertas(b,lista()).length;
+    box.append(h('div',{class:'item'},
+      h('div',{},h('b',{},dbr(b.data)+' · '+b.turno+'º · '+b.furo+' · '+b.sonda),
+        h('div',{class:'small'},'Avanço '+f2(c.av)+' m · rec. '+(c.av>0?Math.round(100*c.rec/c.av)+'%':'–')+' · '+(al?al+' ponto(s) de atenção':'sem pontos de atenção')),
+        h('div',{class:'small'},b.conf?'🔒 Conferido por '+b.conf.por+' em '+dbr((b.conf.em||'').slice(0,10))+(b.conf.sync?'':' (ainda não enviado à planilha)')+(b.conf.obs?' · '+b.conf.obs:''):'Pendente')),
+      h('div',{style:'display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end'},
+        h('button',{class:'sm',onclick:()=>alert(resumoTexto(b))},'Ver'),
+        b.conf?h('button',{class:'sm danger',onclick:()=>desconferir(id)},'Desfazer'):h('button',{class:'sm pri',onclick:()=>conferir(id)},'Conferir'))));}
+}
+async function conferir(id){
+  const b=DB.ctrl[id];if(!b)return;DB.cfg=DB.cfg||{};let por=DB.cfg.geo;
+  if(!por){por=(prompt('Seu nome (geólogo que confere):')||'').trim();if(!por)return;DB.cfg.geo=por;}
+  const al=alertas(b,lista()).filter(a=>a.n==='w'||a.n==='e');let obs='';
+  if(al.length){if(!confirm('Pontos de atenção:\n- '+al.slice(0,6).map(a=>a.m).join('\n- ')+'\n\nConferir mesmo assim?'))return;obs=(prompt('Observação do geólogo (opcional):')||'').trim();}
+  b.conf={por,em:new Date().toISOString(),obs,sync:false};persist();renderCtrl();sincroniza();
+}
+async function desconferir(id){
+  const b=DB.ctrl[id];if(!b||!b.conf||!confirm('Desfazer a conferência deste boletim?'))return;
+  if(b.conf.sync){try{const r=await chamaScript({acao:'conferir',id,desfazer:true},true);if(!r.ok)throw new Error(r.erro||'falhou');}catch(e){alert('Não consegui desfazer na planilha ('+e.message+'). Tente de novo com sinal.');return;}}
+  delete b.conf;persist();renderCtrl();sincroniza();
+}
+function renderCons(L){
+  const tc=$('#tbCons');tc.replaceChildren();const m=new Map(),g=x=>isFinite(num(x))?num(x):0;
+  for(const b of L){const c=calc(b),k=b.cons||{},x=m.get(b.furo)||{m:0,d:0,b:0,a:0,o:0};x.m+=c.av;x.d+=g(k.diesel);x.b+=g(k.bent);x.a+=g(k.agua);x.o+=g(k.oleo);m.set(b.furo,x);}
+  tc.append(h('tr',{},['Furo','Metros','Diesel (L)','L/m','Bentonita (kg)','Água (m³)','Óleo solúvel (L)'].map((t,i)=>h('th',{class:i?'':'l'},t))));
+  const ls=[...m].filter(([k,x])=>x.d||x.b||x.a||x.o).sort((a,z)=>a[0].localeCompare(z[0]));
+  ls.forEach(([k,x])=>tc.append(h('tr',{},h('td',{class:'l'},k),h('td',{},f2(x.m)),h('td',{},f2(x.d)),h('td',{},x.m>0?f2(x.d/x.m):'–'),h('td',{},f2(x.b)),h('td',{},f2(x.a)),h('td',{},f2(x.o)))));
+  if(!ls.length)tc.append(h('tr',{},h('td',{class:'l',colspan:7},'Sem consumo registrado.')));
+  const tk=$('#tbCor');tk.replaceChildren();const cm=new Map();
+  for(const b of L){const c=calc(b);b.interv.forEach((r,i)=>{const co=(r.coroa||'').trim().toUpperCase(),ci=c.iv[i];if(!co||!ci||!ci.ok)return;
+    const k=co+'|'+(r.diam||''),x=cm.get(k)||{co,d:r.diam||'',m:0,f:new Set()};x.m+=ci.av;x.f.add(b.furo);cm.set(k,x);});}
+  tk.append(h('tr',{},['Coroa','Diâmetro','Metros','Furos'].map((t,i)=>h('th',{class:(i===0||i===1||i===3)?'l':''},t))));
+  [...cm.values()].sort((a,z)=>z.m-a.m).forEach(x=>tk.append(h('tr',{},h('td',{class:'l'},x.co),h('td',{class:'l'},x.d||'–'),h('td',{},f2(x.m)),h('td',{class:'l'},[...x.f].join(', ')))));
+  if(!cm.size)tk.append(h('tr',{},h('td',{class:'l',colspan:4},'Informe o número da coroa nos intervalos do boletim.')));
+}
+
+/* ---------- envio para a planilha (Google Apps Script) ---------- */
+function marcaFila(id){DB.fila=DB.fila||{};DB.fila[id]=Date.now();delete DB.bol[id].enviado;}
+const semAss=b=>{const x=JSON.parse(JSON.stringify(b));x.ass=b.ass?'[assinado]':'';delete x.conf;return x;};
+function resEnvio(b){const c=calc(b),k=b.cons||{},n=x=>isFinite(x)?Math.round(x*100)/100:'';
+  return{plan:n(num(b.plan)),de:n(c.deMin),ate:n(c.ateMax),av:n(c.av),rec:n(c.rec),perd:n(c.perd),perf:n(c.perf),manut:n(c.manut),tot:n(c.totMin/60),diesel:n(num(k.diesel)),bent:n(num(k.bent)),agua:n(num(k.agua))};}
+async function chamaScript(corpo,geo){const c=DB.cfg||{};if(!c.url)throw new Error('sem endereço');
+  const r=await fetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({chave:geo?(c.chaveGeo||''):(c.chave||''),acao:'enviar'},corpo))});return await r.json();}
+async function pegaScript(acao,geo){const c=DB.cfg||{};if(!c.url)throw new Error('sem endereço');
+  const r=await fetch(c.url+(c.url.includes('?')?'&':'?')+'acao='+acao+'&chave='+encodeURIComponent((geo?c.chaveGeo:c.chave)||c.chaveGeo||c.chave||''));return await r.json();}
+function msgSinc(t){const e=$('#syncMsg');if(e)e.textContent=t;}
+let sincNow=false;
+async function sincroniza(manual){
+  const c=DB.cfg||{};if(!c.url){if(manual)msgSinc('Informe o endereço do Apps Script.');return;}
+  if(sincNow)return;if(navigator.onLine===false){if(manual)msgSinc('Sem sinal agora. Os boletins ficam guardados no aparelho.');return;}
+  sincNow=true;msgSinc('Sincronizando…');
+  try{
+    DB.fila=DB.fila||{};for(const id in DB.fila)if(!DB.bol[id])delete DB.fila[id];
+    const ids=Object.keys(DB.fila);
+    if(ids.length){const r=await chamaScript({acao:'enviar',itens:ids.map(id=>({id,b:semAss(DB.bol[id]),res:resEnvio(DB.bol[id])}))});
+      if(r.erro)throw new Error(r.erro==='chave'?'chave incorreta':r.erro);
+      for(const id of ids){const st=(r.res||{})[id];if(st==='ok'){delete DB.fila[id];DB.bol[id].enviado=new Date().toISOString();}else if(st==='travado')delete DB.fila[id];}}
+    if(c.chaveGeo)for(const [id,b] of Object.entries(DB.ctrl)){if(b.conf&&!b.conf.sync){const r=await chamaScript({acao:'conferir',id,por:b.conf.por,em:b.conf.em,obs:b.conf.obs||''},true);if(r.ok)b.conf.sync=true;}}
+    const st=await pegaScript('status');if(st.erro)throw new Error(st.erro==='chave'?'chave incorreta':st.erro);
+    const cf=st.conf||{};
+    for(const store of[DB.bol,DB.ctrl])for(const id in store){const b=store[id];if(cf[id])b.conf=Object.assign({},cf[id],{sync:true});else if(b.conf&&b.conf.sync)delete b.conf;}
+    const sB=cf[idDe(B)];if(sB)B.conf=Object.assign({},sB,{sync:true});else if(B.conf&&B.conf.sync)delete B.conf;DB.draft=B;
+    DB.cfg.ult=new Date().toISOString();persist();
+    msgSinc('Sincronizado às '+new Date().toTimeString().slice(0,5)+'. Pendentes de envio: '+Object.keys(DB.fila).length+'.');
+    derivados();if(!$('#t-hist').classList.contains('hide'))renderHist();if(!$('#t-ctrl').classList.contains('hide'))renderCtrl();
+  }catch(e){persist();msgSinc('Não consegui falar com a planilha ('+e.message+'). Os boletins ficam guardados e seguem na próxima tentativa.');}
+  finally{sincNow=false;}
+}
+async function buscaPlanilha(){
+  try{const r=await pegaScript('todos',true);if(r.erro)throw new Error(r.erro==='chave'?'chave da geologia incorreta':r.erro);let n=0;
+    for(const b of r.itens||[]){if(!b||!b.data||!b.interv)continue;const id=idDe(b),ant=DB.ctrl[id],cf=(r.conf||{})[id];
+      if(cf)b.conf=Object.assign({},cf,{sync:true});else if(ant&&ant.conf&&!ant.conf.sync)b.conf=ant.conf;DB.ctrl[id]=b;n++;}
+    persist();renderCtrl();alert(n+' boletim(ns) carregado(s) da planilha.');}
+  catch(e){alert('Não consegui buscar da planilha: '+e.message);}
+}
+$('#buscaPlan').onclick=buscaPlanilha;
+$('#cfgSalva').onclick=()=>{DB.cfg=DB.cfg||{};DB.cfg.url=$('#cfgUrl').value.trim();DB.cfg.chave=$('#cfgChave').value.trim();DB.cfg.chaveGeo=$('#cfgGeo').value.trim();persist();sincroniza(true);};
+$('#cfgSinc').onclick=()=>sincroniza(true);
+(function(){const q=new URLSearchParams(location.search);
+  if(q.get('u')){DB.cfg=DB.cfg||{};DB.cfg.url=q.get('u');if(q.get('k'))DB.cfg.chave=q.get('k');if(q.get('g'))DB.cfg.chaveGeo=q.get('g');persist();try{history.replaceState(null,'',location.pathname);}catch(e){}}
+  const c=DB.cfg||{};$('#cfgUrl').value=c.url||'';$('#cfgChave').value=c.chave||'';$('#cfgGeo').value=c.chaveGeo||'';})();
+addEventListener('online',()=>sincroniza());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincroniza();});
+setTimeout(()=>sincroniza(),1500);
+</script>
+</body>
+</html>
